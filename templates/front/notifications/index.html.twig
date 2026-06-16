@@ -6,18 +6,22 @@
     <main class="flex-grow px-6 md:px-12 py-8 max-w-3xl mx-auto w-full">
         <div class="mb-8">
             <h1 class="text-2xl md:text-3xl font-semibold text-gray-900">Notifications</h1>
-            <p class="text-gray-500 mt-1">Vos notifications non lues (marquées comme lues à l'ouverture)</p>
+            <p class="text-gray-500 mt-1 text-sm">Les nouvelles notifications sont marquées comme lues à l'ouverture.</p>
         </div>
 
         {% if notifications|length > 0 %}
             <div class="space-y-3">
                 {% for notification in notifications %}
-                    <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm flex items-start gap-4">
-                        <div class="mt-0.5 shrink-0 w-8 h-8 bg-brand/10 text-brand rounded-full flex items-center justify-center">
+                    <div class="bg-white border rounded-xl p-4 shadow-sm flex items-start gap-4
+                                {{ not notification.isRead ? 'border-brand/30 bg-brand/5' : 'border-gray-200' }}">
+                        <div class="mt-0.5 shrink-0 w-8 h-8 rounded-full flex items-center justify-center
+                                    {{ not notification.isRead ? 'bg-brand text-white' : 'bg-gray-100 text-gray-400' }}">
                             <i class="fa-solid fa-bell text-sm"></i>
                         </div>
                         <div class="flex-1 min-w-0">
-                            <p class="text-sm text-gray-900">{{ notification.title }}</p>
+                            <p class="text-sm {{ not notification.isRead ? 'text-gray-900 font-medium' : 'text-gray-600' }}">
+                                {{ notification.title }}
+                            </p>
                             {% if notification.content %}
                                 <p class="text-xs text-gray-500 mt-0.5">{{ notification.content }}</p>
                             {% endif %}
@@ -25,11 +29,17 @@
                                 {{ notification.createdAt|date('d/m/Y à H:i') }}
                             </p>
                         </div>
-                        {% if notification.link %}
-                            <a href="{{ notification.link }}" class="shrink-0 text-sm text-brand font-medium hover:underline">
-                                Voir
-                            </a>
-                        {% endif %}
+                        <div class="shrink-0 flex items-center gap-2">
+                            {% if not notification.isRead %}
+                                <span class="w-2 h-2 rounded-full bg-brand"></span>
+                            {% endif %}
+                            {% if notification.link %}
+                                <a href="{{ notification.link }}"
+                                   class="text-sm text-brand font-medium hover:underline whitespace-nowrap">
+                                    Voir
+                                </a>
+                            {% endif %}
+                        </div>
                     </div>
                 {% endfor %}
             </div>
@@ -38,8 +48,8 @@
                 <div class="w-14 h-14 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
                     <i class="fa-solid fa-bell-slash text-2xl text-gray-400"></i>
                 </div>
-                <p class="text-gray-500 font-medium">Aucune nouvelle notification</p>
-                <p class="text-sm text-gray-400 mt-1">Vous êtes à jour !</p>
+                <p class="text-gray-500 font-medium">Aucune notification</p>
+                <p class="text-sm text-gray-400 mt-1">Vous verrez ici vos notifications de réservation.</p>
                 <a href="{{ path('app_home') }}" class="inline-block mt-4 text-brand font-semibold hover:underline text-sm">
                     Retour à l'accueil
                 </a>

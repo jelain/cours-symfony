@@ -11,6 +11,7 @@ use App\Message\ReservationConfirmedMessage;
 use App\Message\ReservationPendingMessage;
 use App\Repository\PropertyRepository;
 use App\Repository\ReservationRepository;
+use App\Service\NotificationService;
 use App\Service\ReservationService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -31,6 +32,7 @@ final class BookingController extends AbstractController
         PropertyRepository $propertyRepository,
         ReservationRepository $reservationRepository,
         ReservationService $reservationService,
+        NotificationService $notificationService,
         MessageBusInterface $bus,
     ): Response {
         if ($property->getStatus() !== 'published') {
@@ -91,9 +93,23 @@ final class BookingController extends AbstractController
                 return $render();
             }
 
+            $propertyTitle = $property->getTitle() ?? 'Logement';
+            $reservationLink = '/reservations/' . $reservation->getId();
+
             if ($reservation->getStatus() === 'pending') {
+                // Notify guest immediately (sync)
+                $notificationService->notify($user, sprintf('Votre demande pour « %s » est en attente de confirmation.', $propertyTitle), $reservationLink);
+                // Notify host immediately (sync)
+                $host = $property->getHost();
+                if ($host !== null) {
+                    $notificationService->notify($host, sprintf('Nouvelle demande de réservation pour « %s »', $propertyTitle), '/compte/demandes');
+                }
+                // Dispatch async for email only
                 $bus->dispatch(new ReservationPendingMessage((string) $reservation->getId()));
             } else {
+                // Notify guest immediately (sync)
+                $notificationService->notify($user, sprintf('Votre réservation pour « %s » est confirmée !', $propertyTitle), $reservationLink);
+                // Dispatch async for email only
                 $bus->dispatch(new ReservationConfirmedMessage((string) $reservation->getId()));
             }
 

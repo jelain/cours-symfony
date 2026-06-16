@@ -127,15 +127,15 @@ class ReservationRepository extends ServiceEntityRepository
      *
      * @return list<array{from: string, to: string}>
      */
-    public function getBookedRanges(Property $property): array
+    public function getBookedRanges(Property $property, array $statuses = ['confirmed', 'completed']): array
     {
         $rows = $this->createQueryBuilder('r')
-            ->select('r.checkinDate', 'r.checkoutDate')
+            ->select('r.checkinDate', 'r.checkoutDate', 'r.status')
             ->andWhere('r.property = :property')
             ->andWhere('r.status IN (:statuses)')
             ->andWhere('r.checkoutDate >= :today')
             ->setParameter('property', $property)
-            ->setParameter('statuses', ['confirmed', 'completed'])
+            ->setParameter('statuses', $statuses)
             ->setParameter('today', new \DateTimeImmutable('today'))
             ->getQuery()
             ->getResult();
@@ -147,8 +147,9 @@ class ReservationRepository extends ServiceEntityRepository
             $checkout = $row['checkoutDate'];
 
             return [
-                'from' => $checkin->format('Y-m-d'),
-                'to'   => $checkout->modify('-1 day')->format('Y-m-d'),
+                'from'   => $checkin->format('Y-m-d'),
+                'to'     => $checkout->modify('-1 day')->format('Y-m-d'),
+                'status' => $row['status'],
             ];
         }, $rows);
     }
@@ -207,7 +208,7 @@ class ReservationRepository extends ServiceEntityRepository
             ->andWhere('r.checkinDate < :checkout')
             ->andWhere('r.checkoutDate > :checkin')
             ->setParameter('property', $property)
-            ->setParameter('statuses', ['confirmed', 'completed'])
+            ->setParameter('statuses', ['pending', 'confirmed', 'completed'])
             ->setParameter('checkin', $checkin)
             ->setParameter('checkout', $checkout)
             ->getQuery()

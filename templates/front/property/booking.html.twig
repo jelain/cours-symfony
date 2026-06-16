@@ -23,22 +23,26 @@
                      data-booking-dates-booked-ranges-value="{{ bookedRanges|json_encode }}"
                      data-booking-dates-price-per-night-value="{{ property.pricePerNight }}"
                      data-booking-dates-cleaning-fee-value="{{ property.cleaningFee ?? 0 }}">
-                    {{ form_start(form, { attr: { class: 'space-y-5' } }) }}
+                    {{ form_start(form, { attr: { class: 'space-y-5 relative' } }) }}
+                        <span data-booking-dates-target="calendarAnchorCheckin"></span>
+                        <span data-booking-dates-target="calendarAnchorCheckout"></span>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             {{ form_row(form.checkinDate, {
                                 label: 'Arrivée',
                                 attr: {
-                                    class: 'w-full border border-gray-300 rounded-xl px-4 py-3 text-sm',
+                                    class: 'w-full border border-gray-300 rounded-xl px-4 py-3 text-sm cursor-pointer',
                                     'data-booking-dates-target': 'checkin',
-                                    autocomplete: 'off'
+                                    autocomplete: 'off',
+                                    readonly: 'readonly'
                                 }
                             }) }}
                             {{ form_row(form.checkoutDate, {
                                 label: 'Départ',
                                 attr: {
-                                    class: 'w-full border border-gray-300 rounded-xl px-4 py-3 text-sm',
+                                    class: 'w-full border border-gray-300 rounded-xl px-4 py-3 text-sm cursor-pointer',
                                     'data-booking-dates-target': 'checkout',
-                                    autocomplete: 'off'
+                                    autocomplete: 'off',
+                                    readonly: 'readonly'
                                 }
                             }) }}
                         </div>

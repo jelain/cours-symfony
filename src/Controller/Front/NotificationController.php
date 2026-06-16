@@ -24,13 +24,17 @@ final class NotificationController extends AbstractController
             return $this->redirectToRoute('app_login');
         }
 
-        $notifications = $repo->findUnreadForUser($user);
-
-        // Mark all as read
-        foreach ($notifications as $n) {
+        // Mark unread as read
+        $unread = $repo->findUnreadForUser($user);
+        foreach ($unread as $n) {
             $n->setIsRead(true);
         }
-        $em->flush();
+        if (count($unread) > 0) {
+            $em->flush();
+        }
+
+        // Show all recent (read + unread)
+        $notifications = $repo->findRecentForUser($user);
 
         return $this->render('front/notifications/index.html.twig', [
             'notifications' => $notifications,

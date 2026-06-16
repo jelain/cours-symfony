@@ -1,109 +1,211 @@
-{% set variant = variant|default('hero') %}
+{% set variant    = variant|default('hero') %}
 {% set destination = destination|default('') %}
-{% set checkin = checkin|default('') %}
-{% set checkout = checkout|default('') %}
-{% set guests = guests|default(1) %}
+{% set checkin     = checkin|default('') %}
+{% set checkout    = checkout|default('') %}
+{% set guests      = guests|default(0) %}
 
 {% if variant == 'hero' %}
-    <div class="mb-10" data-controller="search" data-search-guests-value="{{ guests }}">
-        <form action="{{ path('app_search') }}" method="get" class="hidden md:block">
-            <div class="bg-white border border-gray-200 rounded-full shadow-[0_3px_12px_rgba(0,0,0,0.1)] hover:shadow-[0_6px_20px_rgba(0,0,0,0.15)] transition flex items-center divide-x divide-gray-200 max-w-4xl mx-auto">
-                <div class="flex-1 px-8 py-3 rounded-full cursor-pointer transition" data-search-target="field" data-action="click->search#selectField">
-                    <label class="block text-xs font-bold text-gray-800 mb-0.5">Où</label>
-                    <input type="text" name="destination" value="{{ destination }}" placeholder="Rechercher une destination" class="w-full text-sm text-gray-600 placeholder-gray-400 focus:outline-none bg-transparent" data-action="focus->search#selectField">
-                </div>
-                <div class="flex-1 px-8 py-3 rounded-full cursor-pointer transition" data-search-target="field" data-action="click->search#selectField">
-                    <label class="block text-xs font-bold text-gray-800 mb-0.5">Arrivée</label>
-                    <input type="date" name="checkin" value="{{ checkin }}" class="w-full text-sm text-gray-600 focus:outline-none bg-transparent" data-action="focus->search#selectField">
-                </div>
-                <div class="flex-1 px-8 py-3 rounded-full cursor-pointer transition" data-search-target="field" data-action="click->search#selectField">
-                    <label class="block text-xs font-bold text-gray-800 mb-0.5">Départ</label>
-                    <input type="date" name="checkout" value="{{ checkout }}" class="w-full text-sm text-gray-600 focus:outline-none bg-transparent" data-action="focus->search#selectField">
-                </div>
-                <div class="flex-1 px-8 py-3 rounded-full cursor-pointer transition relative" data-search-target="field" data-action="click->search#toggleGuests">
-                    <label class="block text-xs font-bold text-gray-800 mb-0.5">Voyageurs</label>
-                    <span class="text-sm text-gray-600" data-search-target="guestsLabel">{{ guests }} voyageur{{ guests > 1 ? 's' : '' }}</span>
-                    <input type="hidden" name="guests" value="{{ guests }}" data-search-target="guestsInput">
+<div data-controller="search" data-search-guests-value="{{ guests }}">
 
-                    <div class="hidden absolute top-full right-0 mt-3 bg-white border border-gray-200 rounded-2xl shadow-xl p-6 w-80 z-50" data-search-target="guestsPanel" data-action="click->search#stopPropagation">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <p class="font-semibold text-gray-900 text-sm">Voyageurs</p>
-                                <p class="text-xs text-gray-500">Nombre total</p>
-                            </div>
-                            <div class="flex items-center space-x-3">
-                                <button type="button" class="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 hover:border-gray-900 disabled:opacity-30 disabled:cursor-not-allowed" data-action="search#decrementGuests" data-search-target="decrementBtn">
-                                    <i class="fa-solid fa-minus text-xs"></i>
-                                </button>
-                                <span class="w-6 text-center font-semibold text-sm" data-search-target="guestsCount">{{ guests }}</span>
-                                <button type="button" class="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 hover:border-gray-900" data-action="search#incrementGuests">
-                                    <i class="fa-solid fa-plus text-xs"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="pr-2 py-2">
-                    <button type="submit" class="bg-brand hover:bg-brandHover text-white rounded-full px-6 py-3.5 flex items-center space-x-2 transition font-semibold text-sm">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        <span>Rechercher</span>
-                    </button>
-                </div>
-            </div>
-        </form>
-
-        <form action="{{ path('app_search') }}" method="get" class="md:hidden">
-            <button type="button" class="w-full bg-white border border-gray-200 rounded-full shadow-md px-6 py-4 flex items-center justify-between" data-action="click->search#openMobile">
-                <div class="flex items-center space-x-3 text-left">
-                    <i class="fa-solid fa-magnifying-glass text-brand"></i>
-                    <div>
-                        <p class="font-semibold text-sm text-gray-900">Où allez-vous ?</p>
-                        <p class="text-xs text-gray-500">Dates · Voyageurs</p>
-                    </div>
-                </div>
+    {# ── Onglets Airbnb ─────────────────────────────────────── #}
+    <div class="hidden md:flex justify-center mb-6">
+        <div class="flex items-center gap-1 bg-transparent">
+            <button type="button"
+                    class="px-5 py-2.5 rounded-full text-sm font-semibold bg-white shadow-sm border border-gray-200 text-gray-900 hover:bg-gray-50 transition">
+                Logements
             </button>
+            <button type="button"
+                    class="px-5 py-2.5 rounded-full text-sm font-medium text-gray-600 hover:bg-white/70 transition">
+                Expériences
+            </button>
+        </div>
+    </div>
 
-            <div class="hidden fixed inset-0 z-[60] bg-white" data-search-target="mobilePanel">
-                <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-                    <button type="button" class="text-sm font-semibold underline" data-action="search#closeMobile">Fermer</button>
-                    <span class="font-semibold">Rechercher</span>
-                    <span class="w-12"></span>
-                </div>
-                <div class="p-6 space-y-4">
-                    <div>
-                        <label class="block text-xs font-bold text-gray-800 mb-2">Où</label>
-                        <input type="text" name="destination" value="{{ destination }}" placeholder="Rechercher une destination" class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900">
-                    </div>
-                    <div class="grid grid-cols-2 gap-4">
+    {# ── Desktop ─────────────────────────────────────────────── #}
+    <form action="{{ path('app_search') }}" method="get"
+          class="hidden md:flex items-center bg-white rounded-full border border-gray-200
+                 shadow-[0_3px_12px_rgba(0,0,0,0.12)] hover:shadow-[0_6px_20px_rgba(0,0,0,0.18)]
+                 transition max-w-[860px] mx-auto">
+
+        {# Destination #}
+        <div class="flex-1 min-w-0 px-8 py-3.5 rounded-full hover:bg-gray-100 transition cursor-text"
+             data-search-target="field"
+             data-action="click->search#selectField">
+            <label class="block text-xs font-bold text-gray-900 cursor-pointer mb-0.5">Où</label>
+            <input type="text" name="destination" value="{{ destination }}"
+                   placeholder="Rechercher des destinations"
+                   autocomplete="off"
+                   class="w-full text-sm text-gray-500 placeholder-gray-400 focus:outline-none bg-transparent"
+                   data-action="focus->search#selectField">
+        </div>
+
+        <div class="w-px h-8 bg-gray-200 shrink-0"></div>
+
+        {# Arrivée — déclenche le picker Flatpickr #}
+        <div class="px-7 py-3.5 rounded-full hover:bg-gray-100 transition cursor-pointer select-none"
+             data-search-target="field"
+             data-action="click->search#openCheckin">
+            <p class="text-xs font-bold text-gray-900 mb-0.5 whitespace-nowrap">Arrivée</p>
+            <p class="text-sm whitespace-nowrap {{ checkin ? 'text-gray-900' : 'text-gray-400' }}"
+               data-search-target="checkinDisplay">
+                {{ checkin ? (checkin|date('d M')) : 'Ajouter des dates' }}
+            </p>
+            {# Input caché pour Flatpickr (range) et soumission formulaire #}
+            <input type="hidden" name="checkin" value="{{ checkin }}"
+                   data-search-target="checkinInput">
+        </div>
+
+        <div class="w-px h-8 bg-gray-200 shrink-0"></div>
+
+        {# Départ #}
+        <div class="px-7 py-3.5 rounded-full hover:bg-gray-100 transition cursor-pointer select-none"
+             data-search-target="field"
+             data-action="click->search#openCheckout">
+            <p class="text-xs font-bold text-gray-900 mb-0.5 whitespace-nowrap">Départ</p>
+            <p class="text-sm whitespace-nowrap {{ checkout ? 'text-gray-900' : 'text-gray-400' }}"
+               data-search-target="checkoutDisplay">
+                {{ checkout ? (checkout|date('d M')) : 'Ajouter des dates' }}
+            </p>
+            <input type="hidden" name="checkout" value="{{ checkout }}"
+                   data-search-target="checkoutInput">
+        </div>
+
+        <div class="w-px h-8 bg-gray-200 shrink-0"></div>
+
+        {# Voyageurs + bouton recherche #}
+        <div class="flex items-center pr-2 pl-6 py-2 gap-3">
+            <div class="relative cursor-pointer"
+                 data-search-target="field"
+                 data-action="click->search#toggleGuests">
+                <p class="text-xs font-bold text-gray-900 mb-0.5 whitespace-nowrap">Voyageurs</p>
+                <p class="text-sm whitespace-nowrap" data-search-target="guestsLabel">
+                    {{ guests > 0 ? guests ~ ' voyageur' ~ (guests > 1 ? 's' : '') : 'Ajouter des voyageurs' }}
+                </p>
+                <input type="hidden" name="guests" value="{{ guests > 0 ? guests : '' }}"
+                       data-search-target="guestsInput">
+
+                {# Dropdown voyageurs #}
+                <div class="hidden absolute top-full right-0 mt-4 bg-white border border-gray-200
+                             rounded-3xl shadow-2xl p-6 w-72 z-50"
+                     data-search-target="guestsPanel"
+                     data-action="click->search#stopPropagation">
+                    <div class="flex items-center justify-between">
                         <div>
-                            <label class="block text-xs font-bold text-gray-800 mb-2">Arrivée</label>
-                            <input type="date" name="checkin" value="{{ checkin }}" class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900">
+                            <p class="font-semibold text-gray-900 text-sm">Voyageurs</p>
+                            <p class="text-xs text-gray-400 mt-0.5">Adultes et enfants</p>
                         </div>
-                        <div>
-                            <label class="block text-xs font-bold text-gray-800 mb-2">Départ</label>
-                            <input type="date" name="checkout" value="{{ checkout }}" class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900">
+                        <div class="flex items-center gap-3">
+                            <button type="button"
+                                    class="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center
+                                           text-gray-500 hover:border-gray-900 hover:text-gray-900
+                                           disabled:opacity-30 disabled:cursor-not-allowed transition"
+                                    data-action="search#decrementGuests"
+                                    data-search-target="decrementBtn">
+                                <i class="fa-solid fa-minus text-[10px]"></i>
+                            </button>
+                            <span class="w-5 text-center font-medium text-sm text-gray-900"
+                                  data-search-target="guestsCount">{{ guests > 0 ? guests : 0 }}</span>
+                            <button type="button"
+                                    class="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center
+                                           text-gray-500 hover:border-gray-900 hover:text-gray-900 transition"
+                                    data-action="search#incrementGuests">
+                                <i class="fa-solid fa-plus text-[10px]"></i>
+                            </button>
                         </div>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-gray-800 mb-2">Voyageurs</label>
-                        <input type="number" name="guests" value="{{ guests }}" min="1" max="16" class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900">
-                    </div>
-                    <button type="submit" class="w-full bg-brand hover:bg-brandHover text-white rounded-xl py-4 font-semibold text-sm transition">
-                        <i class="fa-solid fa-magnifying-glass mr-2"></i>Rechercher
-                    </button>
                 </div>
             </div>
-        </form>
-    </div>
-{% else %}
-    <form action="{{ path('app_search') }}" method="get" class="hidden md:flex items-center border border-gray-200 rounded-full p-2 pl-6 shadow-sm hover:shadow-md transition max-w-md w-full mx-4">
-        <div class="flex space-x-4 text-sm font-semibold text-gray-700 flex-1 min-w-0">
-            <input type="text" name="destination" value="{{ destination }}" placeholder="N'importe où" class="border-r border-gray-200 pr-4 w-28 truncate focus:outline-none bg-transparent placeholder-gray-700 font-semibold">
-            <input type="date" name="checkin" value="{{ checkin }}" class="border-r border-gray-200 pr-4 w-28 text-gray-500 focus:outline-none bg-transparent font-normal">
-            <input type="number" name="guests" value="{{ guests }}" min="1" max="16" class="w-20 text-gray-500 focus:outline-none bg-transparent font-normal" title="Voyageurs">
+
+            <button type="submit"
+                    class="bg-brand hover:bg-brandHover text-white rounded-full w-12 h-12
+                           flex items-center justify-center transition shadow-sm shrink-0">
+                <i class="fa-solid fa-magnifying-glass text-sm"></i>
+            </button>
         </div>
-        <button type="submit" class="bg-brand text-white p-2.5 rounded-full hover:bg-brandHover transition shrink-0">
-            <i class="fa-solid fa-magnifying-glass text-xs"></i>
-        </button>
     </form>
+
+    {# ── Mobile : pill compacte ──────────────────────────────── #}
+    <form action="{{ path('app_search') }}" method="get" class="md:hidden">
+        <button type="button"
+                class="w-full bg-white border border-gray-200 rounded-full shadow-md px-5 py-3.5 flex items-center gap-4"
+                data-action="click->search#openMobile">
+            <i class="fa-solid fa-magnifying-glass text-gray-500 shrink-0"></i>
+            <div class="text-left min-w-0">
+                <p class="font-semibold text-sm text-gray-900 truncate">{{ destination ?: 'Où allez-vous ?' }}</p>
+                <p class="text-xs text-gray-400 truncate">
+                    {{ checkin and checkout ? checkin|date('d/m') ~ ' – ' ~ checkout|date('d/m') : 'Dates' }}
+                    · {{ guests > 0 ? guests ~ ' voy.' : 'Voyageurs' }}
+                </p>
+            </div>
+        </button>
+
+        <div class="hidden fixed inset-0 z-[60] bg-white overflow-y-auto" data-search-target="mobilePanel">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100 sticky top-0 bg-white">
+                <button type="button" class="p-2 rounded-full hover:bg-gray-100 transition"
+                        data-action="search#closeMobile">
+                    <i class="fa-solid fa-xmark text-gray-700"></i>
+                </button>
+                <span class="font-semibold text-sm">Rechercher</span>
+                <span class="w-8"></span>
+            </div>
+            <div class="p-6 space-y-5">
+                <div>
+                    <label class="block text-xs font-bold text-gray-800 mb-2 uppercase tracking-wide">Où</label>
+                    <input type="text" name="destination" value="{{ destination }}"
+                           placeholder="Rechercher des destinations"
+                           class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900 bg-gray-50">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-800 mb-2 uppercase tracking-wide">Arrivée</label>
+                        <input type="date" name="checkin" value="{{ checkin }}"
+                               class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900 bg-gray-50">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-800 mb-2 uppercase tracking-wide">Départ</label>
+                        <input type="date" name="checkout" value="{{ checkout }}"
+                               class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900 bg-gray-50">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-800 mb-2 uppercase tracking-wide">Voyageurs</label>
+                    <input type="number" name="guests" value="{{ guests > 0 ? guests : '' }}" min="1" max="16"
+                           placeholder="Nombre de voyageurs"
+                           class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900 bg-gray-50">
+                </div>
+                <button type="submit"
+                        class="w-full bg-brand hover:bg-brandHover text-white rounded-xl py-4 font-semibold text-sm
+                               transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-magnifying-glass"></i>Rechercher
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+{% else %}
+
+{# ── Variante compacte (header) ──────────────────────────────── #}
+<form action="{{ path('app_search') }}" method="get"
+      class="hidden md:flex items-center bg-white rounded-full border border-gray-200
+             shadow-sm hover:shadow-md transition overflow-hidden max-w-lg w-full">
+    <div class="flex items-center divide-x divide-gray-200 flex-1 min-w-0">
+        <input type="text" name="destination" value="{{ destination }}"
+               placeholder="Destination"
+               class="flex-1 min-w-0 px-5 py-2.5 text-sm placeholder-gray-400 bg-transparent outline-none">
+        <input type="date" name="checkin" value="{{ checkin }}"
+               class="w-32 px-3 py-2.5 text-sm text-gray-600 bg-transparent outline-none">
+        <input type="date" name="checkout" value="{{ checkout }}"
+               class="w-32 px-3 py-2.5 text-sm text-gray-600 bg-transparent outline-none">
+        <input type="number" name="guests" value="{{ guests > 0 ? guests : '' }}" min="1" max="16"
+               placeholder="Voy."
+               class="w-20 px-3 py-2.5 text-sm placeholder-gray-400 bg-transparent outline-none">
+    </div>
+    <button type="submit"
+            class="bg-brand hover:bg-brandHover text-white m-1.5 rounded-full w-9 h-9
+                   flex items-center justify-center transition shrink-0">
+        <i class="fa-solid fa-magnifying-glass text-xs"></i>
+    </button>
+</form>
+
 {% endif %}

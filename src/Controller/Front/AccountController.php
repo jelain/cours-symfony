@@ -16,6 +16,7 @@ use App\Repository\PropertyAvailabilityRepository;
 use App\Repository\PropertyRepository;
 use App\Repository\ReservationRepository;
 use App\Security\Voter\ReservationVoter;
+use App\Service\NotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -113,6 +114,7 @@ final class AccountController extends AbstractController
     public function confirmReservation(
         Reservation $reservation,
         EntityManagerInterface $em,
+        NotificationService $notificationService,
     ): Response {
         $this->denyAccessUnlessGranted(ReservationVoter::MANAGE, $reservation);
 
@@ -132,6 +134,12 @@ final class AccountController extends AbstractController
         $em->persist($history);
         $em->flush();
 
+        $propertyTitle = $reservation->getProperty()?->getTitle() ?? 'Logement';
+        $guest = $reservation->getGuest();
+        if ($guest !== null) {
+            $notificationService->notify($guest, sprintf('Votre réservation pour « %s » a été confirmée !', $propertyTitle), '/reservations/' . $reservation->getId());
+        }
+
         $this->addFlash('success', 'Réservation confirmée.');
 
         return $this->redirectToRoute('app_account_host_reservations');
@@ -141,6 +149,7 @@ final class AccountController extends AbstractController
     public function rejectReservation(
         Reservation $reservation,
         EntityManagerInterface $em,
+        NotificationService $notificationService,
         MessageBusInterface $bus,
     ): Response {
         $this->denyAccessUnlessGranted(ReservationVoter::MANAGE, $reservation);
@@ -161,6 +170,12 @@ final class AccountController extends AbstractController
         $reservation->setCancellationReason('Demande refusée par l\'hôte.');
         $em->persist($history);
         $em->flush();
+
+        $propertyTitle = $reservation->getProperty()?->getTitle() ?? 'Logement';
+        $guest = $reservation->getGuest();
+        if ($guest !== null) {
+            $notificationService->notify($guest, sprintf('Votre demande pour « %s » a été refusée par l\'hôte.', $propertyTitle), '/reservations/' . $reservation->getId());
+        }
 
         $bus->dispatch(new ReservationCancelledMessage((string) $reservation->getId()));
 
@@ -196,8 +211,8 @@ final class AccountController extends AbstractController
             }
         }
 
-        // Also show confirmed reservations on the calendar
-        $bookedRanges = $reservationRepository->getBookedRanges($property);
+        // Show all active reservations on the host calendar (pending + confirmed + completed)
+        $bookedRanges = $reservationRepository->getBookedRanges($property, ['pending', 'confirmed', 'completed']);
 
         return $this->render('front/account/property_calendar.html.twig', [
             'property'     => $property,

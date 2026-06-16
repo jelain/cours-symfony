@@ -25,7 +25,7 @@
     {% set nextMonth = month == 12 ? 1 : month + 1 %}
     {% set nextYear  = month == 12 ? year + 1 : year %}
 
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex items-center justify-between mb-4">
         <a href="{{ path('app_account_property_calendar', {id: property.id, year: prevYear, month: prevMonth}) }}"
            class="px-3 py-2 border border-gray-200 rounded-xl hover:bg-gray-50 text-sm">
             <i class="fa-solid fa-chevron-left"></i>
@@ -38,15 +38,16 @@
     </div>
 
     {# Legend #}
-    <div class="flex gap-4 mb-4 text-xs">
-        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-red-400 inline-block"></span> Bloqué</span>
-        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-400 inline-block"></span> Réservé</span>
+    <div class="flex flex-wrap gap-4 mb-4 text-xs text-gray-600">
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-red-400 inline-block"></span> Bloqué manuellement</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-400 inline-block"></span> Réservé (confirmé)</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-yellow-400 inline-block"></span> En attente</span>
         <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-white border border-gray-300 inline-block"></span> Disponible</span>
     </div>
 
     {# Calendar grid #}
-    {% set firstDayOfMonth = (year ~ '-' ~ month ~ '-01')|date('N') %}  {# 1=Mon, 7=Sun #}
-    {% set daysInMonth = (year ~ '-' ~ month ~ '-01')|date('t') %}
+    {% set firstDayOfMonth = (year ~ '-' ~ '%02d'|format(month) ~ '-01')|date('N') %}
+    {% set daysInMonth     = (year ~ '-' ~ '%02d'|format(month) ~ '-01')|date('t') %}
 
     <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
         <div class="grid grid-cols-7 border-b border-gray-100">
@@ -62,18 +63,24 @@
 
             {# Day cells #}
             {% for day in 1..daysInMonth %}
-                {% set dateStr = year ~ '-' ~ month|format('%02d') ~ '-' ~ day|format('%02d') %}
+                {# Fix: use '%02d'|format(x) not x|format('%02d') #}
+                {% set dateStr = year ~ '-' ~ '%02d'|format(month) ~ '-' ~ '%02d'|format(day) %}
                 {% set isBlocked = blockedDates[dateStr] is defined %}
                 {% set isBooked  = false %}
+                {% set isPending = false %}
                 {% for range in bookedRanges %}
                     {% if dateStr >= range.from and dateStr <= range.to %}
-                        {% set isBooked = true %}
+                        {% if range.status == 'pending' %}
+                            {% set isPending = true %}
+                        {% else %}
+                            {% set isBooked = true %}
+                        {% endif %}
                     {% endif %}
                 {% endfor %}
                 {% set isPast = dateStr < 'now'|date('Y-m-d') %}
 
                 <div class="border-b border-r border-gray-100 min-h-[80px] p-2
-                    {{ isBlocked ? 'bg-red-50' : isBooked ? 'bg-blue-50' : '' }}">
+                    {{ isBlocked ? 'bg-red-50' : isBooked ? 'bg-blue-50' : isPending ? 'bg-yellow-50' : '' }}">
                     <p class="text-sm font-semibold {{ isPast ? 'text-gray-300' : 'text-gray-900' }} mb-1">{{ day }}</p>
 
                     {% if not isPast %}
@@ -84,15 +91,17 @@
                                 <input type="hidden" name="month" value="{{ month }}">
                                 <button type="submit" class="text-[10px] text-red-600 hover:underline">Débloquer</button>
                             </form>
-                        {% elseif not isBooked %}
+                        {% elseif isBooked %}
+                            <span class="text-[10px] text-blue-600 font-medium">Confirmé</span>
+                        {% elseif isPending %}
+                            <span class="text-[10px] text-yellow-600 font-medium">En attente</span>
+                        {% else %}
                             <form method="post" action="{{ path('app_account_property_block_date', {id: property.id}) }}">
                                 <input type="hidden" name="date"  value="{{ dateStr }}">
                                 <input type="hidden" name="year"  value="{{ year }}">
                                 <input type="hidden" name="month" value="{{ month }}">
                                 <button type="submit" class="text-[10px] text-gray-400 hover:text-gray-700">Bloquer</button>
                             </form>
-                        {% else %}
-                            <span class="text-[10px] text-blue-600">Réservé</span>
                         {% endif %}
                     {% endif %}
                 </div>

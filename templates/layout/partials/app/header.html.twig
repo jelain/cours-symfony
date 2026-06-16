@@ -1,63 +1,159 @@
-<header class="sticky top-0 z-50 bg-white border-b border-gray-200 px-4 md:px-8 py-3 flex items-center gap-3 md:gap-6">
-    <a href="{{ path('app_home') }}" class="flex items-center text-brand text-xl font-bold tracking-tight shrink-0">
-        <i class="fa-brands fa-airbnb mr-1.5 text-2xl"></i>
-        <span class="hidden sm:inline">airbnb</span>
-    </a>
+{% set _dest    = app.request.query.get('destination') ?? '' %}
+{% set _checkin  = app.request.query.get('checkin')     ?? '' %}
+{% set _checkout = app.request.query.get('checkout')    ?? '' %}
+{% set _guests   = app.request.query.get('guests')      ?? 0 %}
 
-    <form action="{{ path('app_search') }}" method="GET" class="flex-1 max-w-2xl mx-auto hidden sm:flex items-center gap-0 border border-gray-200 rounded-full shadow-sm hover:shadow-md transition overflow-hidden bg-white divide-x divide-gray-200">
-        <input
-            type="text"
-            name="destination"
-            value="{{ app.request.query.get('destination') }}"
-            placeholder="Destination"
-            class="flex-1 min-w-0 px-4 py-2 text-sm text-gray-700 placeholder-gray-400 bg-transparent outline-none"
-        >
-        <input
-            type="date"
-            name="checkin"
-            value="{{ app.request.query.get('checkin') }}"
-            placeholder="Arrivée"
-            class="w-32 px-3 py-2 text-sm text-gray-700 bg-transparent outline-none"
-        >
-        <input
-            type="date"
-            name="checkout"
-            value="{{ app.request.query.get('checkout') }}"
-            placeholder="Départ"
-            class="w-32 px-3 py-2 text-sm text-gray-700 bg-transparent outline-none"
-        >
-        <input
-            type="number"
-            name="guests"
-            value="{{ app.request.query.get('guests') }}"
-            placeholder="Voyageurs"
-            min="1"
-            class="w-28 px-3 py-2 text-sm text-gray-700 bg-transparent outline-none"
-        >
-        <button type="submit" class="bg-brand text-white px-4 py-2 hover:bg-brand/90 transition shrink-0 flex items-center justify-center" aria-label="Rechercher">
-            <i class="fa-solid fa-magnifying-glass"></i>
-        </button>
-    </form>
+<header class="sticky top-0 z-50 bg-white border-b border-gray-100 px-4 md:px-6 py-3">
+    <div class="flex items-center gap-4">
 
-    <div class="flex items-center gap-2 shrink-0 ml-auto">
-        <a href="{{ path('app_search') }}" class="sm:hidden p-2 text-gray-600 hover:bg-gray-50 rounded-full" aria-label="Rechercher">
-            <i class="fa-solid fa-magnifying-glass"></i>
+        {# Logo #}
+        <a href="{{ path('app_home') }}" class="flex items-center text-brand font-bold tracking-tight shrink-0">
+            <i class="fa-brands fa-airbnb text-2xl mr-1"></i>
+            <span class="hidden lg:inline text-lg">airbnb</span>
         </a>
 
-        {% if app.user %}
-            <a href="{{ path('app_notifications_index') }}" class="relative p-2 text-gray-600 hover:text-gray-900">
-                <i class="fa-solid fa-bell text-lg"></i>
-                {% if unreadNotificationCount > 0 %}
-                    <span class="absolute top-1 right-1 w-4 h-4 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
-                        {{ unreadNotificationCount > 9 ? '9+' : unreadNotificationCount }}
-                    </span>
-                {% endif %}
+        {# ── Barre de recherche Airbnb (desktop) ── #}
+        <div class="flex-1 flex justify-center"
+             data-controller="search"
+             data-search-guests-value="{{ _guests }}">
+
+            <form action="{{ path('app_search') }}" method="get"
+                  class="hidden md:flex items-stretch bg-white rounded-full border border-gray-200
+                         shadow-[0_1px_2px_rgba(0,0,0,0.08),0_4px_12px_rgba(0,0,0,0.05)]
+                         hover:shadow-[0_2px_4px_rgba(0,0,0,0.1),0_8px_16px_rgba(0,0,0,0.1)]
+                         transition-shadow w-full max-w-[720px] h-[52px] relative">
+                <span data-search-target="calendarAnchor"></span>
+
+                {# Destination #}
+                <div class="flex-1 min-w-0 px-6 flex flex-col justify-center rounded-full hover:bg-gray-100 transition cursor-text"
+                     data-search-target="field"
+                     data-action="click->search#selectField">
+                    <label class="text-xs font-bold text-gray-900 leading-none mb-1 cursor-pointer">Où</label>
+                    <input type="text" name="destination" value="{{ _dest }}"
+                           placeholder="Rechercher des destinations"
+                           autocomplete="off"
+                           class="w-full text-sm text-gray-500 placeholder-gray-400 focus:outline-none bg-transparent leading-none"
+                           data-action="focus->search#selectField">
+                </div>
+
+                <div class="w-px my-3 bg-gray-200 shrink-0"></div>
+
+                {# Arrivée #}
+                <div class="px-6 flex flex-col justify-center rounded-full hover:bg-gray-100 transition cursor-pointer select-none"
+                     data-search-target="field"
+                     data-action="click->search#openCheckin">
+                    <p class="text-xs font-bold text-gray-900 leading-none mb-1">Arrivée</p>
+                    <p class="text-sm leading-none {{ _checkin ? 'text-gray-800' : 'text-gray-400' }} whitespace-nowrap"
+                       data-search-target="checkinDisplay">
+                        {{ _checkin ? (_checkin|date('d M')) : 'Ajouter des dates' }}
+                    </p>
+                    <input type="hidden" name="checkin" value="{{ _checkin }}" data-search-target="checkinInput">
+                </div>
+
+                <div class="w-px my-3 bg-gray-200 shrink-0"></div>
+
+                {# Départ #}
+                <div class="px-6 flex flex-col justify-center rounded-full hover:bg-gray-100 transition cursor-pointer select-none"
+                     data-search-target="field"
+                     data-action="click->search#openCheckout">
+                    <p class="text-xs font-bold text-gray-900 leading-none mb-1">Départ</p>
+                    <p class="text-sm leading-none {{ _checkout ? 'text-gray-800' : 'text-gray-400' }} whitespace-nowrap"
+                       data-search-target="checkoutDisplay">
+                        {{ _checkout ? (_checkout|date('d M')) : 'Ajouter des dates' }}
+                    </p>
+                    <input type="hidden" name="checkout" value="{{ _checkout }}" data-search-target="checkoutInput">
+                </div>
+
+                <div class="w-px my-3 bg-gray-200 shrink-0"></div>
+
+                {# Voyageurs + bouton #}
+                <div class="flex items-center pr-2 pl-5 gap-2">
+                    <div class="relative cursor-pointer w-36 flex flex-col justify-center h-full"
+                         data-search-target="field"
+                         data-action="click->search#toggleGuests">
+                        <p class="text-xs font-bold text-gray-900 leading-none mb-1 whitespace-nowrap">Voyageurs</p>
+                        <p class="text-sm leading-none whitespace-nowrap" data-search-target="guestsLabel">
+                            {{ _guests > 0 ? _guests ~ ' voyageur' ~ (_guests > 1 ? 's' : '') : 'Ajouter des voyageurs' }}
+                        </p>
+                        <input type="hidden" name="guests" value="{{ _guests > 0 ? _guests : '' }}"
+                               data-search-target="guestsInput">
+
+                        {# Dropdown voyageurs #}
+                        <div class="hidden absolute top-full right-0 mt-4 bg-white border border-gray-200
+                                     rounded-3xl shadow-2xl p-6 w-72 z-50"
+                             data-search-target="guestsPanel"
+                             data-action="click->search#stopPropagation">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="font-semibold text-gray-900 text-sm">Voyageurs</p>
+                                    <p class="text-xs text-gray-400 mt-0.5">Adultes et enfants</p>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <button type="button"
+                                            class="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center
+                                                   text-gray-500 hover:border-gray-900 hover:text-gray-900
+                                                   disabled:opacity-30 disabled:cursor-not-allowed transition"
+                                            data-action="search#decrementGuests"
+                                            data-search-target="decrementBtn">
+                                        <i class="fa-solid fa-minus text-[10px]"></i>
+                                    </button>
+                                    <span class="w-5 text-center font-medium text-sm text-gray-900"
+                                          data-search-target="guestsCount">{{ _guests > 0 ? _guests : 0 }}</span>
+                                    <button type="button"
+                                            class="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center
+                                                   text-gray-500 hover:border-gray-900 hover:text-gray-900 transition"
+                                            data-action="search#incrementGuests">
+                                        <i class="fa-solid fa-plus text-[10px]"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit"
+                            class="bg-brand hover:bg-brandHover text-white rounded-full w-10 h-10
+                                   flex items-center justify-center transition shrink-0">
+                        <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                    </button>
+                </div>
+            </form>
+
+            {# Mobile : pill compacte → va sur la page search #}
+            <a href="{{ path('app_search') }}"
+               class="md:hidden flex items-center gap-3 bg-white border border-gray-200 rounded-full
+                      shadow-sm px-4 py-2.5 w-full max-w-xs">
+                <i class="fa-solid fa-magnifying-glass text-gray-500 text-sm shrink-0"></i>
+                <div class="min-w-0">
+                    <p class="text-sm font-semibold text-gray-900 truncate">{{ _dest ?: 'Où allez-vous ?' }}</p>
+                    <p class="text-xs text-gray-400 truncate">
+                        {{ _checkin and _checkout ? _checkin|date('d/m') ~ ' – ' ~ _checkout|date('d/m') : 'Dates · Voyageurs' }}
+                    </p>
+                </div>
             </a>
-            {% include 'layout/partials/app/header_profile_menu.html.twig' %}
-        {% else %}
-            <a href="{{ path('app_login') }}" class="text-sm font-semibold py-2 px-4 border border-gray-200 rounded-full hover:shadow-md transition whitespace-nowrap">
-                Se connecter
-            </a>
-        {% endif %}
+        </div>
+
+        {# Actions droite #}
+        <div class="flex items-center gap-1 shrink-0">
+            {% if app.user %}
+                <a href="{{ path('app_notifications_index') }}"
+                   class="relative p-2.5 rounded-full hover:bg-gray-100 transition text-gray-700">
+                    <i class="fa-solid fa-bell text-base"></i>
+                    {% if unreadNotificationCount > 0 %}
+                        <span class="absolute top-1.5 right-1.5 w-4 h-4 bg-brand text-white text-[9px]
+                                     font-bold rounded-full flex items-center justify-center leading-none">
+                            {{ unreadNotificationCount > 9 ? '9+' : unreadNotificationCount }}
+                        </span>
+                    {% endif %}
+                </a>
+                {% include 'layout/partials/app/header_profile_menu.html.twig' %}
+            {% else %}
+                <a href="{{ path('app_login') }}"
+                   class="text-sm font-semibold py-2 px-4 border border-gray-200 rounded-full
+                          hover:shadow-md transition whitespace-nowrap">
+                    Se connecter
+                </a>
+            {% endif %}
+        </div>
+
     </div>
 </header>

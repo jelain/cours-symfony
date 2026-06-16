@@ -9,6 +9,7 @@ use App\Entity\ReservationStatusHistory;
 use App\Entity\User;
 use App\Message\ReservationCancelledMessage;
 use App\Repository\ReservationRepository;
+use App\Service\NotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -56,6 +57,7 @@ final class ReservationController extends AbstractController
         Reservation $reservation,
         Request $request,
         EntityManagerInterface $em,
+        NotificationService $notificationService,
         MessageBusInterface $bus,
     ): Response {
         $user = $this->getUser();
@@ -95,6 +97,13 @@ final class ReservationController extends AbstractController
 
         $em->persist($history);
         $em->flush();
+
+        // Notify host immediately (sync)
+        $host = $reservation->getProperty()?->getHost();
+        $propertyTitle = $reservation->getProperty()?->getTitle() ?? 'Logement';
+        if ($host !== null) {
+            $notificationService->notify($host, sprintf('La réservation pour « %s » a été annulée par le voyageur.', $propertyTitle), '/compte/demandes');
+        }
 
         $bus->dispatch(new ReservationCancelledMessage((string) $reservation->getId()));
 

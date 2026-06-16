@@ -34,6 +34,20 @@ class NotificationRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    /**
+     * @return Notification[]
+     */
+    public function findRecentForUser(User $user, int $limit = 30): array
+    {
+        return $this->createQueryBuilder('n')
+            ->andWhere('n.user = :user')
+            ->orderBy('n.createdAt', 'DESC')
+            ->setMaxResults($limit)
+            ->setParameter('user', $user)
+            ->getQuery()
+            ->getResult();
+    }
+
     public function countUnreadForUser(User $user): int
     {
         return (int) $this->createQueryBuilder('n')
